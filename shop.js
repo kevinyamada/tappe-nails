@@ -1,7 +1,7 @@
 const $ = s=>document.querySelector(s);
 const svg = {
- menu:'M2 5h20M2 12h20M2 19h20', search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',
- heart:'M12 21C-8 8 6-3 12 6c6-9 20 2 0 15Z',
+ menu:'M1 8H23M1 16H23', search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',
+ heart:'M12 21C9 18 2 13.5 2 8.5A5.4 5.4 0 0 1 12 5.8A5.4 5.4 0 0 1 22 8.5C22 13.5 15 18 12 21Z',
  bag:'M4 7h16l1 15H3L4 7ZM8 9V6a4 4 0 0 1 8 0v3',
  close:'M5 5l14 14M19 5L5 19', filter:'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
  prev:'M15 5l-7 7 7 7', next:'M9 5l7 7-7 7'
@@ -32,31 +32,39 @@ function photo(p,hand=false){
 // Editorial order is independent of sales and inventory.
 const picks = [-1,4,0,7,3].map(i=>designs.find(p=>p.index===i)).filter(Boolean);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const campaigns = {
+ '-1':'emerald-silk.jpeg',4:'glacier-silk.jpeg',0:'rosewater-silk.jpeg',
+ 7:'poppy-silk.jpeg',3:'moonveil-silk.jpeg'
+};
+function cover(p,i){
+ const id=['emerald','glacier','rosewater','poppy','moonveil'][i];
+ return '<img class="campaign '+id+'Art" src="'+campaigns[p.index]+'" fetchpriority="'+(i?'low':'high')+'" alt="'+p.name+', AI concept">';
+}
 function carousel(items,label,featured=false){
- const pictures=items.map(({p,hand},i)=>`<button class="shot" data-action="product" data-id="${p.id}" aria-label="View ${p.name}" ${i?'inert':''}>${photo(p,hand)}</button>`).join('');
+ const pictures=items.map(({p,hand},i)=>`<button class="shot" data-hand="${hand}" data-action="product" data-id="${p.id}" aria-label="View ${p.name}" ${i?'inert':''}>${featured?cover(p,i):photo(p,hand)}</button>`).join('');
  const dots=items.map(({p,hand},i)=>`<button data-action="dot" data-id="${i}" aria-label="Show ${featured?p.name:hand?'on hand':p.index<0?'box':'closeup'}, ${i+1} of ${items.length}" aria-pressed="${i===0}"></button>`).join('');
  return `<div class="visual" role="group" aria-roledescription="carousel" aria-label="${label}" data-pos="0">
    <div class="window"><div class="track">${pictures}</div></div>
    <button class="edge left" data-action="left" aria-label="Previous ${featured?'pick':'photo'}" hidden>${icon('prev')}</button>
    <button class="edge right" data-action="right" aria-label="Next ${featured?'pick':'photo'}" ${items.length<2?'hidden':''}>${icon('next')}</button>
    <div class="dots">${dots}</div>
-${featured?'<span class="previewLabel">AI preview</span>':''}${heart(items[0].p)}
+${featured?'<span class="previewLabel">AI preview</span>':''}${featured?'':heart(items[0].p)}
  </div>`;
 }
 function caption(p,featured){
  return `<div class="caption">
   <span class="kicker">${featured?'Studio picks':p.length+' '+p.shape+' · '+p.finish}</span>
   <h2 aria-live="polite">${p.name}</h2>
-  <div class="buy"><button class="solid" data-action="product" data-id="${p.id}">Choose size · $18</button><button class="all" data-action="shop">Shop all</button></div>
+  <div class="buy"><button class="solid" data-action="product" data-id="${p.id}">Choose size · $18</button>${featured?heart(p):''}<button class="all" data-action="shop">Shop all</button></div>
  </div>`;
 }
 function heroRender(){
  const first=picks[0];
  hero.innerHTML=`<article class="scene picks" aria-label="Studio picks" style="--tone:${first.hex}14">
-   ${carousel(picks.map((p,i)=>({p,hand:i%2===1})),'Studio picks',true)}
+   ${carousel(picks.map((p,i)=>({p,hand:p.index!==3})),'Studio picks',true)}
    ${caption(first,true)}
  </article>`+designs.map((p,i)=>`<article class="scene" aria-label="${p.name}, ${i+1} of ${designs.length}" style="--tone:${p.hex}14">
-   ${carousel([{p,hand:i%2===0},{p,hand:i%2!==0}],p.name+' photos')}
+   ${carousel([{p,hand:i%2!==0},{p,hand:i%2===0}],p.name+' photos')}
    ${caption(p,false)}
  </article>`).join('');
  const observer=new IntersectionObserver(entries=>{
@@ -68,7 +76,7 @@ function heroRender(){
  [...hero.children].forEach((scene,i)=>{
   observer.observe(scene);
   const visual=scene.querySelector('.visual');
-  swipe(visual,dir=>move(visual,Number(visual.dataset.pos)+dir));
+  swipe(scene,dir=>move(visual,Number(visual.dataset.pos)+dir));
   scene.insertAdjacentHTML('beforeend',`<div class="vertical">
    ${i?`<button aria-label="Previous design" data-action="prev">${icon('prev')}</button>`:''}
    ${i<designs.length?`<button aria-label="Next design" data-action="next">${icon('next')}</button>`:''}
@@ -93,7 +101,9 @@ function move(v,n){
  scene.style.setProperty('--tone',p.hex+'14');
  scene.querySelector('h2').textContent=p.name;
  scene.querySelector('.solid').dataset.id=p.id;
- v.querySelector('.heart').outerHTML=heart(p);
+ scene.querySelector('.heart').outerHTML=heart(p);
+ const h=scene.querySelector('h2');
+ if(!reduced.matches)h.animate([{opacity:.3,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:380});
 }
 function advance(dir){
  const i=Math.round(hero.scrollTop/hero.clientHeight);
@@ -165,7 +175,7 @@ function render(){
  $('#filter').innerHTML=icon('filter')+' Filters'+(chips.length?' ('+chips.length+')':'');
  $('#chips').innerHTML=chips.join('')+((onlySaved||chips.length)?'<button class="under" data-action="shop">Show all</button>':'');
  grid.innerHTML=items.slice(0,limit).map((p,i)=>`<article>
- <button class="card" data-action="product" data-id="${p.id}">${photo(p,i%2===0)}
+ <button class="card" aria-label="${p.name}, ${p.length} ${p.shape.toLowerCase()}, $18" data-action="product" data-id="${p.id}" data-hand="true"><span class="pair">${photo(p,true)}<span aria-hidden="true">${photo(p,false)}</span></span>
  <span class="line"><strong>${p.name}</strong><span>$18</span></span>
  <span class="meta">${p.length} ${p.shape.toLowerCase()}</span></button>${heart(p)}</article>`).join('')||
  `<div class="empty">${onlySaved&&!saved.length?'Tap a heart to save a design.':'No designs match this selection.'}<br><button class="under" data-action="shop">Browse all designs</button></div>`;
@@ -175,6 +185,7 @@ function openPanel(title,html,kind){
  view=kind;$('#title').textContent=title;
  $('#panel').innerHTML=html;
  dialog.className=kind;
+ if(kind==='menuPanel')$('#title').innerHTML=$('.logo').innerHTML;
  if(!dialog.open)dialog.showModal();else dialog.querySelector('[data-action=close]').focus({preventScroll:true});
  dialog.scrollTop=0;
 }
@@ -183,8 +194,10 @@ function browse(reset=true){
  if(reset){filters={};input.value='';onlySaved=false;$('#sort').value='featured'}
  document.body.classList.add('browsing');limit=12;render();window.scrollTo(0,0);
 }
-function showFilters(){
- draft=JSON.parse(JSON.stringify(filters));
+let freshFilters=false;
+function showFilters(fresh=false){
+ freshFilters=fresh;
+ draft=fresh?{}:JSON.parse(JSON.stringify(filters));
  openPanel('Filters',facets.map(k=>`<fieldset><legend>${k==='source'?'Image source':k}</legend>
  ${[...new Set(designs.map(p=>p[k]))].map(v=>`<label class="option"><input type="checkbox" data-key="${k}" value="${v}" ${draft[k]?.includes(v)?'checked':''}>
  <span>${k==='colour'?`<i style="background:${designs.find(p=>p.colour===v).hex}"></i>`:''}${v}</span></label>`).join('')}</fieldset>`).join('')+
@@ -192,7 +205,7 @@ function showFilters(){
  filterCount();
 }
 function filterCount(){
- const n=results(draft).length;
+ const n=freshFilters?matching(designs,'',draft).length:results(draft).length;
  $('#apply').textContent='Show '+n+' design'+(n===1?'':'s');
  $('#apply').disabled=!n;
 }
@@ -203,13 +216,13 @@ dialog.onchange=e=>{
  filterCount();
 };
 const fitting='<p>Measure the widest part of each nail with soft tape, following the curve. Check both hands. Preview sizes are examples until the studio chart is confirmed.</p>';
-function product(p){
+function product(p,hand){
  active=p;size='';
- openPanel(p.name,`<div id="gallery">${photo(p,p.index<0)}</div>
- <div class="switch"><button data-action="tips" aria-pressed="${p.index>=0}">${p.index<0?"Box":"Closeup"}</button><button data-action="hands" aria-pressed="${p.index<0}">On hand</button></div>
+ openPanel(p.name,`<div id="gallery">${photo(p,hand)}</div>
+ <div class="switch"><button data-action="tips" aria-pressed="${!hand}">${p.index<0?"Box":"Closeup"}</button><button data-action="hands" aria-pressed="${hand}">On hand</button></div>
  <div class="line"><small>${p.source} · ${p.length} ${p.shape.toLowerCase()}</small>${heart(p)}</div>
  <details><summary>Size guide</summary>${fitting}</details>
- <div class="sizes">${sizes.map(s=>`<button class="outline" data-action="sizePick" data-id="${s}" aria-pressed="false">${s}</button>`).join('')}</div>
+ <div class="sizes" role="group" aria-label="Choose size">${sizes.map(s=>`<button class="outline" data-action="sizePick" data-id="${s}" aria-pressed="false">${s}</button>`).join('')}</div>
  <button id="add" class="solid wide" disabled data-action="add">Choose size · $18 CAD</button><p class="bonus">Any two for $32 CAD · Save $4</p>`,'product');
  swipe($('#gallery'),dir=>changePhoto(dir>0));
 }
@@ -242,7 +255,7 @@ document.addEventListener('click',e=>{
   break;
  }
  case 'category':onlySaved=false;filters={[key]:[id]};input.value='';$('#sort').value='featured';browse(false);break;
- case 'menuFilters':onlySaved=false;filters={};input.value='';showFilters();break;
+ case 'menuFilters':showFilters(true);break;
  case 'try':input.value=id;limit=12;render();input.focus({preventScroll:true});break;
  case 'menu':menu();break;
  case 'close':dialog.close();break;
@@ -254,14 +267,21 @@ document.addEventListener('click',e=>{
  case 'next':advance(1);break;
  case 'filters':showFilters();break;
  case 'reset':draft={};dialog.querySelectorAll('input').forEach(x=>x.checked=false);filterCount();break;
- case 'apply':filters=draft;browse(false);break;
+ case 'apply':if(freshFilters){input.value='';onlySaved=false;$('#sort').value='featured'}filters=draft;browse(false);break;
  case 'chip':filters[key]=filters[key].filter(v=>v!==id);render();break;
  case 'more':limit+=12;render();break;
- case 'product':product(byId(id));break;
+ case 'product':{
+  const scene=b.closest('.scene');
+  const shot=scene?.querySelector('.shot:not([inert])')||b;
+  const alternate=b.classList.contains('card') && e.pointerType==='mouse' && b.matches(':hover') && matchMedia('(hover:hover)').matches;
+  product(byId(id),alternate?false:shot.dataset.hand==='true');break;
+ }
  case 'tips':case 'hands':changePhoto(action==='hands');break;
- case 'heart':saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];update();render();
+ case 'heart':{const container=b.closest('article');const inGrid=grid.contains(b);saved=saved.includes(id)?saved.filter(x=>x!==id):[...saved,id];update();if(document.body.classList.contains('browsing'))render();
  hero.querySelectorAll('.heart[data-id="'+id+'"]').forEach(h=>h.outerHTML=heart(byId(id)));
- if(dialog.open)b.outerHTML=heart(byId(id));break;
+ if(dialog.open)b.outerHTML=heart(byId(id));
+ const source=dialog.open?dialog:inGrid?grid:container;
+ (source.querySelector('.heart[data-id="'+id+'"]')||$('#saved')).focus({preventScroll:true});break;}
  case 'sizePick':size=id;dialog.querySelectorAll('.sizes button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#add').disabled=false;$('#add').textContent='Add to bag · $18 CAD';break;
  case 'add':if(size){bag.push({id:active.id,size});update();showBag()}break;
  case 'bag':showBag();break;
@@ -271,5 +291,7 @@ document.addEventListener('click',e=>{
  case 'delivery':openPanel('Delivery','<p>Richmond &amp; Vancouver, BC. Pickup and postage options are still being confirmed. This preview does not accept orders.</p>','guide');break;
  }
 });
-$('#suggest').innerHTML=['Blue chrome','Red','Pearl','French','Tortoiseshell'].map(q=>'<button data-action="try" data-id="'+q+'"><i style="--swatch:'+matching(designs,q,{})[0].hex+'"></i>'+q+'</button>').join('');
+$('#suggest').innerHTML=['Blue chrome','Red','Pearl','French'].map(q=>'<button data-action="try" data-id="'+q+'"><i style="--swatch:'+matching(designs,q,{})[0].hex+'"></i>'+q+'</button>').join('');
 update();heroRender();render();
+
+
