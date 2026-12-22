@@ -15,6 +15,8 @@ const facets = ['colour','length','shape','finish'];
 // names specific (e.g. burgundy is Black Cherry, not every red).
 function normalise(s){
  return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+   .replace(/[‐‑‒–—]/g,'-').replace(/\b(?:soft|rounded)[ -]square\b/g,'squoval')
+   .replace(/\bcat['’]?s[ -]?eye\b/g,'cat eye')
    .replace(/\b(almond|square|oval|pearl|red|pink|blue|green)s\b/g,'$1').replace(/cat[ -]?eye/g,'cat eye').replace(/tortoise[ -]?shell/g,'tortoise')
    .replace(/rose[ -]?water/g,'rose water').replace(/moon[ -]?veil/g,'moon veil')
    .replace(/blackcherry/g,'black cherry').replace(/milktea/g,'milk tea')
@@ -22,12 +24,12 @@ function normalise(s){
    .replace(/[^a-z0-9]+/g,' ').trim();
 }
 const descriptors={
- '-1':'forest dark green double reverse',
+ '-1':'sheer forest dark green double reverse',
  0:'dusty blush shimmer magnetic velvet rosewater',
- 1:'burgundy wine maroon dark oxblood cherry glossy',
- 2:'neutral beige nude white micro classic natural',
+ 1:'translucent burgundy wine maroon dark oxblood cherry glossy',
+ 2:'sheer warm neutral beige nude white micro classic natural',
  3:'lavender purple iridescent glazed moonveil',
- 4:'ice icy metallic silver baby sky powder',
+ 4:'light pale ice icy metallic silver baby sky powder',
  5:'caramel tortoise amber spotted',
  6:'ivory shell seashell pearly cream textured milky',
  7:'scarlet bright cherry glossy tomato'
@@ -60,6 +62,14 @@ function matching(items,query,selected={}){
  return rows.filter(({p,score})=>Number.isFinite(score)&&facets.every(k=>!selected[k]?.length||selected[k].includes(p[k])))
   .sort((a,b)=>a.score-b.score).map(r=>r.p);
 }
+// Rank partial matches separately so the exact result count stays truthful.
+function related(items,query){
+ const scores=new Map();
+ for(const token of new Set(normalise(query).split(' ').filter(t=>t.length>=3))){
+  for(const p of matching(items,token))scores.set(p,(scores.get(p)||0)+1);
+ }
+ return [...scores.keys()].sort((a,b)=>scores.get(b)-scores.get(a)).slice(0,3);
+}
 function groupBag(bag){
  const groups=new Map();
  bag.forEach(({id,size})=>{
@@ -83,4 +93,4 @@ function price(count) {
   const subtotal=count*18, savings=Math.floor(count/2)*4;
   return {subtotal,savings,total:subtotal-savings};
 }
-if (typeof module !== 'undefined') module.exports={designs,matching,price,facets,groupBag,editBag};
+if (typeof module !== 'undefined') module.exports={designs,matching,related,price,facets,groupBag,editBag};

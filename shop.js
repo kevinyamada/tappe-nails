@@ -218,11 +218,12 @@ function singleMatch(p){
 }
 function searchResults(){
  const typed=!!queryText.trim(),items=matching(designs,queryText);
+ const alternatives=typed&&!items.length?related(designs,queryText):[];
  const list=typed?items:recent.length?recent.map(byId):picks;
  dialog.querySelector('[data-action=erase]').hidden=!queryText;
  $('#matchLabel').textContent=typed?(items.length?items.length+' design'+(items.length===1?'':'s'):'No matches'):recent.length?'Recently viewed':'Studio picks';
  $('#matches').innerHTML=typed&&list.length===1?singleMatch(list[0]):list.slice(0,6).map(p=>mini(p)).join('')||
-  `<div class="nothing">Try a colour or shape.</div><div class="kicker alternatives">Studio picks</div>${picks.slice(0,2).map(p=>mini(p)).join('')}`;
+  `<div class="nothing">Try a colour or shape.</div><div class="kicker alternatives">${alternatives.length?'Related designs':'Studio picks'}</div>${(alternatives.length?alternatives:picks.slice(0,2)).map(p=>mini(p)).join('')}`;
  dialog.querySelector('[data-action=seeMatches]').textContent=typed&&items.length===1?'Choose size':typed&&items.length?'View '+items.length+' design'+(items.length===1?'':'s'):'Shop all';
 }
 function seeMatches(enter=false){
@@ -409,7 +410,7 @@ function lineItem({id,size:fit,quantity}){
    <label>Size <select aria-label="Size for ${p.name}, currently ${fit}" class="changeSize">${sizes.map(v=>`<option ${v===fit?'selected':''}>${v}</option>`).join('')}</select></label>
    <div class="quantity"><button aria-label="Decrease ${p.name} ${fit} quantity" data-action="minus">−</button><span aria-live="polite">${quantity}</span><button aria-label="Increase ${p.name} ${fit} quantity" data-action="plus">+</button></div>
   </div>
-  <div class="line rowActions"><button class="under" data-action="later">Save for later</button><button class="under" data-action="remove">Remove</button></div>
+  <div class="line rowActions"><button class="under" data-action="later">${saved.includes(id)?'Move to saved':'Save for later'}</button><button class="under" data-action="remove">${quantity>1?'Remove all '+quantity:'Remove'}</button></div>
  </div></div>`;
 }
 function showBag(preserve=false){
@@ -424,7 +425,7 @@ function showBag(preserve=false){
  <h3 class="line" aria-live="polite">Total <span>$${total} CAD</span></h3>
  <button class="solid wide" data-action="preview">Preview checkout</button>
  <button class="wide under" data-action="close">Keep browsing</button></div>`;
- openPanel('Your bag',undo+(rows?rows+(bag.length%2?`<button class="bundle line" data-action="shop"><span>Add another set for $14 CAD</span>${icon('next')}</button>`:'')+summary+suggestions:
+ openPanel('Your bag',undo+(rows?rows+(bag.length%2?`<button class="bundle line" data-action="shop"><span>Add a set for $${price(bag.length+1).total-total} · $${price(bag.length+1).total} CAD total</span>${icon('next')}</button>`:'')+summary+suggestions:
   `<div class="emptyBag">${icon('bag')}<p>Your bag is empty.</p><button class="solid wide" data-action="shop">Shop all</button></div>${suggestions}`),'cart');
  dialog.scrollTop=y;
 }
@@ -435,7 +436,7 @@ function changeLine(row,op,to){
  bag=editBag(bag,id,fit,op,to);
  if(op==='later'&&!saved.includes(id))saved=[...saved,id];
  const removed=!bag.some(x=>x.id===id&&x.size===fit);
- undoLine=removed?{previous,previousSaved,message:byId(id).name+(op==='later'?' saved':op==='resize'?' resized':' removed')}:null;
+ undoLine=removed?{previous,previousSaved,message:byId(id).name+(op==='later'?' saved':op==='resize'?' resized to '+to:' removed')}:null;
  refreshSaved();showBag(!removed);
  const match=[...dialog.querySelectorAll('.bagRow')].find(r=>r.dataset.id===id&&r.dataset.fit===(to||fit));
  const target=removed?dialog.querySelector('[data-action=undoLine]'):match?.querySelector('[data-action='+op+']');
