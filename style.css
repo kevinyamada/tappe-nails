@@ -340,3 +340,117 @@ dialog[open]{animation:drawer .35s cubic-bezier(.21,.8,.33,1)}
  *,*:before,*:after{animation:none!important;transition:none!important}
  .scene:not(.picks) :is(.visual,.caption){opacity:1;transform:none}
 }
+
+/* Search and saved designs */
+#title{flex:1;min-width:0}
+#panelBack{margin-left:-12px}
+.head{z-index:3}
+.findPanel{width:min(505px,100%)}
+.findPanel .head{padding-bottom:4px}
+.findHead{background:var(--cream);position:sticky;top:74px;z-index:2}
+.findHead .searchbar{margin:0}
+.findHead input{font-size:16px}
+.quickShades{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.quickShades button{font-size:13px;gap:6px;white-space:nowrap}
+.quickShades i{width:13px;height:13px;background:var(--swatch);border-radius:50%}
+#matchLabel{margin:24px 0 14px;letter-spacing:.17em}
+.match{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);position:relative}
+.matchLink{flex:1;padding:12px 0;font-size:13px;gap:14px;justify-content:flex-start;text-align:left}
+.matchLink .photo{flex:0 0 72px}
+.matchLink strong,.lineDetails strong{font-size:1.47rem;letter-spacing:-.035em}
+.matchLink small{display:block;color:#536358;font-size:12px;margin-top:5px}
+.matchLink>span:last-child{margin-left:auto}
+.match .heart,.openSet{margin-right:-7px;width:44px}
+.openSet svg{width:17px}
+.searchFoot{position:sticky;bottom:0;padding:10px 0 calc(12px + env(safe-area-inset-bottom));background:var(--cream)}
+.findPanel .sheet,.cart .sheet{padding-bottom:0}
+.searchFoot button{margin:0}
+.nothing{font-size:14px;padding:0 0 20px}
+#savedLink{display:block;margin:0 auto}
+.emptySaved{padding:28px 0 0}
+.emptySaved p{margin-top:8px;font-size:14px}
+.emptySaved svg,.emptyBag svg{width:35px;height:35px;stroke-width:1}
+#notice{position:fixed;z-index:9;bottom:calc(20px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);color:var(--cream);background:var(--pine);padding:3px 19px;box-shadow:0 5px 24px #07191020;display:flex;align-items:center;justify-content:space-between;gap:24px;max-width:94vw;width:max-content;font-size:13px}
+#notice button{font-size:13px}
+dialog #notice{left:auto;right:18px;transform:none;bottom:86px;max-width:calc(100% - 36px)}
+.product #notice{bottom:auto;top:78px}
+.product .head h2{font-size:clamp(24px,7.6vw,34px)}
+/* Bag */
+.cart .head{border-bottom:1px solid var(--line)}
+.bagRow{display:flex;align-items:flex-start;gap:18px;padding:22px 0 12px;border-bottom:1px solid var(--line)}
+.bagPhoto{width:27%;flex:none}
+.bagPhoto .photo{width:100%}
+.lineDetails{flex:1;min-width:0;font-size:14px}
+.lineDetails>.line:first-child{align-items:baseline}
+.lineDetails>.line:first-child>span{font-variant-numeric:tabular-nums}
+.modify{margin-top:9px}
+.modify label{display:flex;align-items:center;gap:5px;font-size:13px}
+.changeSize{min-height:42px;font-size:14px;border-bottom:1px solid var(--line);text-align:center;min-width:48px}
+.quantity{display:flex;align-items:center;gap:2px;border:1px solid var(--line);font-variant-numeric:tabular-nums}
+.quantity button{width:37px;min-height:39px;font-size:18px}
+.quantity span{min-width:17px;text-align:center}
+.rowActions button{font-size:.77rem;color:#465b51}
+.restore{padding:3px 12px;background:var(--sage);font-size:.82rem}
+.bundle{width:100%;background:#eef2ed;min-height:48px;margin:16px 0;padding:0 12px;font-size:13px}
+.bundle svg,.savedExtras .kicker svg{width:16px}
+.checkoutArea{position:sticky;bottom:0;background:var(--cream);padding:12px 0 max(4px,env(safe-area-inset-bottom));border-top:1px solid var(--line);font-size:14px}
+.checkoutArea h3{font-size:1.6rem;margin:12px 0}
+.checkoutArea .discount{color:#255d47;margin-top:5px}
+.checkoutArea .under{margin-top:3px;font-size:13px}
+.emptyBag{padding:36px 0;text-align:center}
+.emptyBag p{font-size:14px}
+.savedExtras{margin:12px 0 20px;border-top:1px solid var(--line)}
+.cart #panel{min-height:calc(100dvh - 76px);display:flex;flex-direction:column}
+.cart .checkoutArea{margin-top:auto;z-index:1}.cart .checkoutArea:has(+.savedExtras){margin-top:12px}.cart #panel:not(:has(.bagRow ~ .bagRow ~ .bagRow)) .checkoutArea{position:static}
+.cart .sheet:has(.restore) .restore{position:sticky;top:72px;z-index:2}
+@media(max-width:480px){
+ .cart .sheet,.findPanel .sheet{padding-inline:19px}
+ .bagRow{gap:13px}.lineDetails strong,.matchLink strong{font-size:1.3rem}
+ .matchLink{gap:10px}.matchLink small{font-size:11px}
+ .matchLink .photo{flex-basis:62px}
+ .quickShades button{font-size:12px}
+ .quickShades i{width:10px;height:10px}
+}
+@media(max-width:365px){
+ .cart .sheet,.findPanel .sheet{padding-inline:13px}
+ .quickShades{gap:4px}
+ .quickShades button{font-size:11px;gap:4px}
+ .bagRow{gap:10px}.quantity button{width:29px}
+ .rowActions button{font-size:.72rem}
+ .matchLink strong,.lineDetails strong{font-size:1.17rem}
+ .matchLink small{font-size:10px}
+ .matchLink .photo{flex-basis:52px}
+ .match{gap:0}.match .heart{width:36px}
+}
+@media(max-height:700px){
+ .findHead,.cart .sheet:has(.restore) .restore{top:58px}
+ .cart #panel{min-height:calc(100dvh - 60px)}
+}
+@media(max-height:520px){
+ .findHead,.searchFoot,.cart .checkoutArea{position:static}
+}
+
+.duet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.duet .matchLink{display:block;padding:0;overflow:hidden}
+.duet .photo{width:100%}
+.singleMatch .line:first-of-type{margin-top:10px}
+.singleMatch strong{font-size:1.72rem;letter-spacing:-.04em}
+.singleMatch .heart{margin-right:-10px}
+.singleMatch .line{padding-top:7px}
+.singleMatch .line.meta{padding:0 0 13px}
+.singleMatch .box{background-image:url(portrait.jpeg)}
+.singleMatch button:focus-visible{outline-offset:0}
+.alternatives{padding:14px 0 10px}
+.facet-shape{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.facet-shape .option{margin:0}
+.facet-shape .option span{font-size:12px;padding:10px 0;justify-content:center;flex-direction:column}
+.silhouette{width:23px;height:30px;stroke-width:1.1;fill:#e7c9ba66}
+.reviewRow{display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0;font-size:14px}
+.reviewRow strong{flex:1;font-size:1.4rem}
+.reviewRow .photo{width:65px}
+.cart .checkoutArea{box-shadow:0 -6px 10px #fffefb}
+.findHead{top:61px}
+@media(max-height:700px){.findHead{top:54px}}
+@media(max-width:395px){.facet-shape .option span{font-size:11px}.filters .sheet{padding-inline:14px}}
+@media(max-width:340px){.facet-shape .option span{font-size:10px}.facet-shape{gap:2px}}
+
